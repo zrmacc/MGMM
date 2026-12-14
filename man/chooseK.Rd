@@ -58,6 +58,9 @@ sets, fits the Gaussian Mixture Model (\code{\link{FitGMM}}), and calculates
 quality metrics (\code{\link{ClustQual}}). For each metric, determines the
 optimal cluster number \code{k_opt}, and the \code{k_1SE}, the smallest
 cluster number whose quality is within 1 SE of the optimum.
+Entirely missing rows are excluded before resampling. The BIC summary
+averages observed-data BIC over the original fit and successful bootstrap
+fits. Use \code{stats::BIC(fit)} for a single fit on the original data.
 }
 \examples{
 \donttest{

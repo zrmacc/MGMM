@@ -12,9 +12,14 @@
 \item{...}{Unused.}
 }
 \value{
-Numeric scalar (the stored EM objective).
+A \code{logLik} object with \code{nobs} giving the number of
+  nonempty rows and \code{df} counting free means, covariance entries
+  and independent mixing proportions.
 }
 \description{
-Returns the final EM objective; for models with missing data this is not
-the exact log-likelihood of the observed data.
+Evaluates the marginal density of the observed coordinates of each row
+at the fitted parameters. Entirely missing rows contribute neither to
+the likelihood nor to the sample size. The EM objective remains in
+\code{object@Objective}. Refit models saved before 1.0.2.0 to record
+whether means were fixed.
 }

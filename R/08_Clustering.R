@@ -1,5 +1,5 @@
 # Purpose: Functions to evaluate clustering quality and choose k. 
-# Updated: 2021-07-24
+# Updated: 2026-12-14
 # Note: Quality metrics must accommodate the case of empty clusters.
 
 #------------------------------------------------------------------------------
@@ -194,6 +194,14 @@ DavBou <- function(
 #' \item SIL: Mean silhouette width; higher is better.
 #' }
 #'
+#' BIC uses the observed-data log-likelihood and counts each row with at
+#' least one observed coordinate once. For \eqn{k} components in \eqn{d}
+#' dimensions, the parameter count is \eqn{kd(d+1)/2 + k - 1} plus \eqn{kd}
+#' when the means are estimated. Fixed means add no parameters. The other
+#' metrics use the completed data and maximum probability assignments.
+#' They return NA when there are fewer than two assigned groups or
+#' every assigned group has one observation.
+#'
 #' @param fit Object of class mix.
 #' @return List containing the cluster quality metrics.
 #'
@@ -223,19 +231,25 @@ ClustQual <- function(fit) {
   data <- data.matrix(fit@Completed)
   assign <- fit@Assignments[, 1]
   means <- fit@Means
-  k <- fit@Components
-  d <- ncol(data)
-  n <- nrow(data)
-  
-  # Exclude NA.
-  data <- data[!is.na(assign), ]
+
+  # Exclude unassigned rows from distance-based metrics.
+  data <- data[!is.na(assign), , drop = FALSE]
   assign <- assign[!is.na(assign)]
 
   # Output structure.
   out <- list()
 
   ## BIC.
-  out$BIC <- log(n) * (d * k) - fit@Objective
+  out$BIC <- stats::BIC(fit)
+
+  # Hard assignments can leave components empty. Only the distance
+  # metrics require at least two represented groups and residual variation.
+  labels <- sort(unique(assign))
+  if (length(labels) < 2L || length(labels) == nrow(data)) {
+    return(list(BIC = out$BIC, CHI = NA_real_, DBI = NA_real_, SIL = NA_real_))
+  }
+  means <- means[labels]
+  assign <- match(assign, labels)
 
   ## Calinski-Harabaz Index.
   out$CHI <- CalHar(
@@ -439,7 +453,7 @@ ChooseKBootstrap <- function(
     
     boot_results <- lapply(seq_len(boot), function(b) {
       draw <- sample(x = n, size = n, replace = TRUE)
-      boot_data <- data[draw, ]
+      boot_data <- data[draw, , drop = FALSE]
       qual_boot <- fit_wrapper(boot_data)
       return(qual_boot)
     })
@@ -471,7 +485,12 @@ ChooseKRecommend <- function(
   max_opt = FALSE
 ) {
   
-  sub <- results[results$Metric == metric, ]
+  sub <- results[results$Metric == metric & is.finite(results$Mean) &
+                   is.finite(results$SE), , drop = FALSE]
+  if (!nrow(sub)) {
+    return(data.frame(Metric = metric, k_opt = NA_real_, Metric_opt = NA_real_,
+                      k_1se = NA_real_, Metric_1se = NA_real_))
+  }
   
   if (max_opt) {
     sub$Mean <- (-1) * sub$Mean
@@ -485,7 +504,7 @@ ChooseKRecommend <- function(
   
   # 1SE k.
   sub_thresh <- sub[sub$Mean <= metric_opt + se_opt, ]
-  key <- which.max(sub_thresh$Mean)
+  key <- which.min(sub_thresh$Clusters)
   k_1se <- sub_thresh$Clusters[key]
   metric_1se <- sub_thresh$Mean[key]
   
@@ -518,6 +537,9 @@ ChooseKRecommend <- function(
 #' quality metrics (\code{\link{ClustQual}}). For each metric, determines the
 #' optimal cluster number \code{k_opt}, and the \code{k_1SE}, the smallest
 #' cluster number whose quality is within 1 SE of the optimum.
+#' Entirely missing rows are excluded before resampling. The BIC summary
+#' averages observed-data BIC over the original fit and successful bootstrap
+#' fits. Use \code{stats::BIC(fit)} for a single fit on the original data.
 #'
 #' @param data Numeric data matrix.
 #' @param k0 Minimum number of clusters.
@@ -574,10 +596,10 @@ ChooseK <- function(
     k1 <- k0 + 2
   }
   
-  # Dimensions.
-  n <- nrow(data)
+  # Resample informative rows only, so every bootstrap has the same n.
+  data <- data[rowSums(!is.na(data)) > 0, , drop = FALSE]
+  if (!nrow(data)) stop("At least one row must have observed values.")
   candidates <- seq(from = k0, to = k1)
-  n_k <- length(candidates)
   
   # Loop over candidate cluster sizes.
   results <- lapply(candidates, function(k) {

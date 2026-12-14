@@ -1,6 +1,5 @@
-# Purpose: Fitting function for fitting a single multivariate normal
-# distribution in the presence of missingness. 
-# Updated: 2021-07-24
+# Purpose: Fit a multivariate normal distribution with missing data.
+# Updated: 2026-12-14
 
 #-------------------------------------------------------------------------------
 
@@ -32,13 +31,13 @@ FitMVNComplete <- function(
     new_mean <- apply(data, 2, mean)
   }
 
-  new_cov <- matCov(data, data, eps = lambda)
+  # Use the ML covariance about the fitted or specified mean, as in EM.
+  resid <- sweep(data, 2L, new_mean, "-")
+  scatter <- crossprod(resid)
+  new_cov <- (scatter + lambda * diag(d)) / n
   dimnames(new_cov) <- list(orig_col_names, orig_col_names)
-
-  mean_mat <- matrix(data = new_mean, nrow = n, ncol = d, byrow = TRUE)
-  resid <- data - mean_mat
-  objective <- -n * matDet(new_cov, logDet = TRUE) - 
-    tr(MMP(matInv(new_cov), matIP(resid, resid)))
+  objective <- -n * matDet(new_cov, logDet = TRUE) -
+    tr(MMP(matInv(new_cov), scatter))
   
   # Output.
   out <- methods::new(
@@ -47,6 +46,7 @@ FitMVNComplete <- function(
     Covariance = new_cov,
     Data = data,
     Mean = new_mean,
+    FixedMeans = as.logical(fix_mean),
     Objective = objective
   )
   return(out)
@@ -378,6 +378,7 @@ FitMVNMiss <- function(
     Covariance = theta1$cov,
     Data = data,
     Mean = theta1$mean,
+    FixedMeans = as.logical(fix_mean),
     Objective = theta1$new_obj
   )
   return(out)
@@ -417,18 +418,23 @@ FitMVN <- function(
   report = TRUE
   ) {
   
-  # Check for missingness.
-  is_mis <- sum(is.na(data)) > 0
-
-  # Case of no missingness.
-  if (!is_mis) {
+  # Empty rows carry no information and do not require an EM fit.
+  observed <- rowSums(!is.na(data))
+  keep <- observed > 0
+  if (!any(keep)) stop("At least one row must have observed values.")
+  if (all(observed[keep] == ncol(data))) {
     out <- FitMVNComplete(
-      data = data,
+      data = data[keep, , drop = FALSE],
       init_mean = init_mean,
       fix_mean = fix_mean,
       lambda = lambda
     )
-    
+    if (any(!keep)) {
+      out@Data <- data
+      out@Completed <- data
+      out@Completed[!keep, ] <- matrix(out@Mean, sum(!keep), ncol(data), byrow = TRUE)
+    }
+
   # Case with missingness.
   } else {
     out <- FitMVNMiss(

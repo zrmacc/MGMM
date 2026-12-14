@@ -1,16 +1,16 @@
 # Missingness-Aware Gaussian Mixture Models
 
 Zachary McCaw <br>
-Updated: 2026-02-26
+Updated: 2026-12-14
 
 [![R-CMD-check](https://github.com/zrmacc/MGMM/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/zrmacc/MGMM/actions/workflows/R-CMD-check.yaml)
 [![CRAN_Status_Badge](https://www.r-pkg.org/badges/version/MGMM)](https://cran.r-project.org/package=MGMM)
 [![](https://cranlogs.r-pkg.org/badges/grand-total/MGMM)](https://CRAN.R-project.org/package=MGMM)
 
-This package performs estimation and inference for Gaussian Mixture Models (GMMs) where the input data may contain missing values. Rather than imputing missing values before fitting the GMM, this package uses an extended EM algorithm to obtain the true maximum likelihood estimates of all model parameters given the observed data. In particular `MGMM` performs the following tasks:
+MGMM fits Gaussian mixture models to incomplete observations using an extended EM algorithm. The fit can depend on initialization and the number of iterations. The main tasks are
 
 * Maximum likelihood estimation of cluster means, covariances, and proportions.
-* Calculation of cluster membership probabilities and maximum a posteriori classification of the input vectors. 
+* Calculation of cluster membership probabilities and maximum a posteriori classification of the input vectors.
 * Deterministic completion of the input data, by imputing missing elements to their posterior means, and stochastic completion of the input data, by drawing missing elements from the fitted GMM.
 
 The method is detailed in [Fitting Gaussian mixture models on incomplete data](https://pmc.ncbi.nlm.nih.gov/articles/PMC9158227/).
@@ -18,9 +18,17 @@ The method is detailed in [Fitting Gaussian mixture models on incomplete data](h
 ## Main Functions
 
 * `FitGMM` estimates model parameters, performs classification and imputation.
-* `rGMM` simulates observations from a GMM, potentially with missingness. 
-* `ChooseK` provides guidance on choosing the number of clusters. 
+* `rGMM` simulates observations from a GMM, potentially with missingness.
+* `ChooseK` provides guidance on choosing the number of clusters.
 * `GenImputation` performs stochastic imputation for multiple imputation-based inference.
+
+## Choosing the number of components
+
+For each row, `logLik(fit)` evaluates the mixture on its observed coordinates using the final means, covariance matrices and proportions. The calculation integrates over missing coordinates. Each partially observed row counts once in `nobs(fit)`. Entirely missing rows contribute no information and are excluded from bootstrap sampling.
+
+`BIC(fit)` and `ClustQual(fit)$BIC` use the same observed-data likelihood. For a bivariate mixture with two components, the penalty counts four mean parameters, six covariance entries and one mixing proportion. Setting `fix_means = TRUE` reduces the count from 11 to 7. Refit models saved before version 1.0.2.0 to record whether the means were fixed.
+
+Lower BIC favors a model. `ChooseK()` averages the criterion over the original fit and successful bootstrap fits at each candidate size. Its one-standard-error rule selects the smallest eligible model. For early-stopped or ridge-regularized fits, interpret BIC as a comparison at the returned parameters. The EM objective remains available as `fit@Objective` for monitoring convergence.
 
 ## Compact Example
 
@@ -41,11 +49,11 @@ cov_list <- list(
 
 # Generate data.
 data <- rGMM(
-  n = 1e3, 
-  d = 2, 
-  k = 2, 
-  miss = 0.1, 
-  means = mean_list, 
+  n = 1e3,
+  d = 2,
+  k = 2,
+  miss = 0.1,
+  means = mean_list,
   covs = cov_list
 )
 
@@ -83,16 +91,16 @@ choose_k <- ChooseK(
 ```
 
 ```r
-# Cluster number recommendations. 
+# Cluster number recommendations.
 show(choose_k$Choices)
 ```
 
 ```
 ##   Metric k_opt   Metric_opt k_1se   Metric_1se
-## 1    BIC     4 2285.4269195     2 2340.4441587
-## 2    CHI     4    4.5081110     4    4.5081110
-## 3    DBI     2    0.7818011     2    0.7818011
-## 4    SIL     2    0.4785951     2    0.4785951
+## 1    BIC     2 5852.9461856     2 5852.9461856
+## 2    CHI     4    4.5953812     4    4.5953812
+## 3    DBI     2    0.7869714     2    0.7869714
+## 4    SIL     2    0.4772942     2    0.4772942
 ```
 
 ```r
@@ -105,64 +113,74 @@ fit <- FitGMM(
 ```
 
 ```
-## Objective increment:  11.1 
-## Objective increment:  2.39 
-## Objective increment:  1.57 
-## Objective increment:  1.08 
-## Objective increment:  0.91 
-## Objective increment:  0.745 
-## Objective increment:  0.617 
-## Objective increment:  0.507 
-## Objective increment:  0.416 
-## Objective increment:  0.34 
+## Objective increment:  11.6
+## Objective increment:  2.72
+## Objective increment:  2.43
+## Objective increment:  2.02
+## Objective increment:  1.73
+## Objective increment:  1.49
+## Objective increment:  1.29
+## Objective increment:  1.12
+## Objective increment:  0.979
+## Objective increment:  0.86
 ## 10 update(s) performed without reaching tolerance limit.
 ```
 
 ```r
-# Estimated means. 
+# BIC on the original observations and its inputs.
+c(BIC = BIC(fit), n = nobs(fit), parameters = attr(logLik(fit), "df"))
+```
+
+```
+##        BIC          n parameters
+##   5873.463    988.000     11.000
+```
+
+```r
+# Estimated means.
 show(fit@Means)
 ```
 
 ```
 ## [[1]]
-##        y1        y2 
-## -1.056071 -1.070412 
-## 
+##        y1        y2
+## 0.9515979 0.9609898
+##
 ## [[2]]
-##        y1        y2 
-## 0.9437473 0.9513797
+##        y1        y2
+## -1.036999 -1.052884
 ```
 
 ```r
-# Estimated covariances. 
+# Estimated covariances.
 show(fit@Covariances)
 ```
 
 ```
 ## [[1]]
-##           y1        y2
-## y1 0.9447484 0.5201638
-## y2 0.5201638 0.9611714
-## 
-## [[2]]
 ##            y1         y2
-## y1  0.9973684 -0.4489898
-## y2 -0.4489898  0.9728258
+## y1  0.9986800 -0.4598704
+## y2 -0.4598704  0.9707609
+##
+## [[2]]
+##           y1        y2
+## y1 0.9647105 0.5370824
+## y2 0.5370824 0.9778174
 ```
 
 ```r
-# Cluster assignments. 
+# Cluster assignments.
 head(fit@Assignments)
 ```
 
 ```
 ##   Assignments      Entropy
-## 1           2 7.957793e-02
-## 2           1 8.426200e-01
-## 2           1 8.629837e-07
-## 2           1 7.790894e-03
-## 1           2 8.451183e-02
-## 2           1 4.521627e-04
+## 1           1 9.921032e-02
+## 2           2 8.258841e-01
+## 2           2 5.318370e-07
+## 2           2 6.179668e-03
+## 1           1 9.640208e-02
+## 2           2 3.354176e-04
 ```
 
 ```r
@@ -173,7 +191,7 @@ head(fit@Completed)
 ```
 ##           y1          y2
 ## 1  1.6512855  2.60621938
-## 2 -0.5721069 -0.14379539
+## 2 -0.5721069 -0.15672789
 ## 2 -2.0045376 -2.31888263
 ## 2 -0.6229388 -1.51543968
 ## 1  2.0258413  0.06921658
@@ -189,7 +207,7 @@ head(imp)
 ```
 ##           y1          y2
 ## 1  1.6512855  2.60621938
-## 2 -0.5721069  0.88613853
+## 2 -0.5721069 -2.11204989
 ## 2 -2.0045376 -2.31888263
 ## 2 -0.6229388 -1.51543968
 ## 1  2.0258413  0.06921658

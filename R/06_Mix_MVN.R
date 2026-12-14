@@ -1,5 +1,5 @@
 # Purpose: Fits a multivariate normal mixture in the presence of missingness.
-# Updated: 2024-07-02
+# Updated: 2026-12-14
 
 #------------------------------------------------------------------------------
 
@@ -619,6 +619,7 @@ FitMix <- function(
     Data = data,
     Density = assign$Density, 
     Means = theta1$means, 
+    FixedMeans = as.logical(fix_means),
     Objective = theta1$new_obj,
     Proportions = theta1$pi, 
     Responsibilities = assign$Responsibilities

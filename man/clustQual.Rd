@@ -21,6 +21,15 @@ Evaluates cluster quality. Returns the following metrics:
 \item SIL: Mean silhouette width; higher is better.
 }
 }
+\details{
+BIC uses the observed-data log-likelihood and counts each row with at
+least one observed coordinate once. For \eqn{k} components in \eqn{d}
+dimensions, the parameter count is \eqn{kd(d+1)/2 + k - 1} plus \eqn{kd}
+when the means are estimated. Fixed means add no parameters. The other
+metrics use the completed data and maximum probability assignments.
+They return NA when there are fewer than two assigned groups or
+every assigned group has one observation.
+}
 \examples{
 set.seed(100)
 

@@ -27,6 +27,8 @@ posterior expectations.}
 
 \item{\code{Objective}}{Final value of the EM objective.}
 
+\item{\code{FixedMeans}}{Whether the component means were held fixed.}
+
 \item{\code{Proportions}}{Fitted cluster proportions.}
 
 \item{\code{Responsibilities}}{Posterior membership probabilities for each example.}

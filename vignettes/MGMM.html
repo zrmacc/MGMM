@@ -12,7 +12,7 @@
 
 <meta name="author" content="Zachary McCaw" />
 
-<meta name="date" content="2026-02-26" />
+<meta name="date" content="2026-12-14" />
 
 <title>Missingness-Aware Gaussian Mixture Models</title>
 
@@ -85,35 +85,35 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-code span.al { color: #ff0000; font-weight: bold; } 
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
-code span.at { color: #7d9029; } 
-code span.bn { color: #40a070; } 
-code span.bu { color: #008000; } 
-code span.cf { color: #007020; font-weight: bold; } 
-code span.ch { color: #4070a0; } 
-code span.cn { color: #880000; } 
-code span.co { color: #60a0b0; font-style: italic; } 
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
-code span.do { color: #ba2121; font-style: italic; } 
-code span.dt { color: #902000; } 
-code span.dv { color: #40a070; } 
-code span.er { color: #ff0000; font-weight: bold; } 
-code span.ex { } 
-code span.fl { color: #40a070; } 
-code span.fu { color: #06287e; } 
-code span.im { color: #008000; font-weight: bold; } 
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
-code span.kw { color: #007020; font-weight: bold; } 
-code span.op { color: #666666; } 
-code span.ot { color: #007020; } 
-code span.pp { color: #bc7a00; } 
-code span.sc { color: #4070a0; } 
-code span.ss { color: #bb6688; } 
-code span.st { color: #4070a0; } 
-code span.va { color: #19177c; } 
-code span.vs { color: #4070a0; } 
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.al { color: #ff0000; font-weight: bold; }
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.at { color: #7d9029; }
+code span.bn { color: #40a070; }
+code span.bu { color: #008000; }
+code span.cf { color: #007020; font-weight: bold; }
+code span.ch { color: #4070a0; }
+code span.cn { color: #880000; }
+code span.co { color: #60a0b0; font-style: italic; }
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.do { color: #ba2121; font-style: italic; }
+code span.dt { color: #902000; }
+code span.dv { color: #40a070; }
+code span.er { color: #ff0000; font-weight: bold; }
+code span.ex { }
+code span.fl { color: #40a070; }
+code span.fu { color: #06287e; }
+code span.im { color: #008000; font-weight: bold; }
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; }
+code span.kw { color: #007020; font-weight: bold; }
+code span.op { color: #666666; }
+code span.ot { color: #007020; }
+code span.pp { color: #bc7a00; }
+code span.sc { color: #4070a0; }
+code span.ss { color: #bb6688; }
+code span.st { color: #4070a0; }
+code span.va { color: #19177c; }
+code span.vs { color: #4070a0; }
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
 </style>
 <script>
 // apply pandoc div.sourceCode style to pre.sourceCode instead
@@ -247,7 +247,7 @@ pre, code {
 background-color: #f7f7f7;
 border-radius: 3px;
 color: #333;
-white-space: pre-wrap; 
+white-space: pre-wrap;
 }
 pre {
 border-radius: 3px;
@@ -315,18 +315,18 @@ text-decoration: underline; }
 a[href^="https:"] {
 text-decoration: underline; }
 
-code > span.kw { color: #555; font-weight: bold; } 
-code > span.dt { color: #902000; } 
-code > span.dv { color: #40a070; } 
-code > span.bn { color: #d14; } 
-code > span.fl { color: #d14; } 
-code > span.ch { color: #d14; } 
-code > span.st { color: #d14; } 
-code > span.co { color: #888888; font-style: italic; } 
-code > span.ot { color: #007020; } 
-code > span.al { color: #ff0000; font-weight: bold; } 
-code > span.fu { color: #900; font-weight: bold; } 
-code > span.er { color: #a61717; background-color: #e3d2d2; } 
+code > span.kw { color: #555; font-weight: bold; }
+code > span.dt { color: #902000; }
+code > span.dv { color: #40a070; }
+code > span.bn { color: #d14; }
+code > span.fl { color: #d14; }
+code > span.ch { color: #d14; }
+code > span.st { color: #d14; }
+code > span.co { color: #888888; font-style: italic; }
+code > span.ot { color: #007020; }
+code > span.al { color: #ff0000; font-weight: bold; }
+code > span.fu { color: #900; font-weight: bold; }
+code > span.er { color: #a61717; background-color: #e3d2d2; }
 </style>
 
 
@@ -342,18 +342,15 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <h1 class="title toc-ignore">Missingness-Aware Gaussian Mixture
 Models</h1>
 <h4 class="author">Zachary McCaw</h4>
-<h4 class="date">2026-02-26</h4>
+<h4 class="date">2026-12-14</h4>
 
 
 
 <div id="introduction" class="section level1">
 <h1>Introduction</h1>
-<p>This package performs estimation and inference for Gaussian Mixture
-Models (GMMs) where the input data may contain missing values. Rather
-than imputing missing values before fitting the GMM, this package uses
-an extended EM algorithm to obtain the true maximum likelihood estimates
-of all model parameters given the observed data. In particular
-<code>MGMM</code> performs the following tasks:</p>
+<p>MGMM fits Gaussian mixture models to incomplete observations using an
+extended EM algorithm. The fit can depend on initialization and the
+number of iterations. The main tasks are</p>
 <ul>
 <li>Maximum likelihood estimation of cluster means, covariances, and
 proportions.</li>
@@ -377,6 +374,27 @@ clusters.</li>
 <li><code>GenImputation</code> performs stochastic imputation for
 multiple imputation-based inference.</li>
 </ul>
+</div>
+<div id="choosing-the-number-of-components" class="section level2">
+<h2>Choosing the number of components</h2>
+<p>For each row, <code>logLik(fit)</code> evaluates the mixture on its
+observed coordinates using the final means, covariance matrices and
+proportions. The calculation integrates over missing coordinates. Each
+partially observed row counts once in <code>nobs(fit)</code>. Entirely
+missing rows contribute no information and are excluded from bootstrap
+sampling.</p>
+<p><code>BIC(fit)</code> and <code>ClustQual(fit)$BIC</code> use the
+same observed-data likelihood. For a bivariate mixture with two
+components, the penalty counts four mean parameters, six covariance
+entries and one mixing proportion. Setting <code>fix_means = TRUE</code>
+reduces the count from 11 to 7. Refit models saved before version
+1.0.2.0 to record whether the means were fixed.</p>
+<p>Lower BIC favors a model. <code>ChooseK()</code> averages the
+criterion over the original fit and successful bootstrap fits at each
+candidate size. Its one-standard-error rule selects the smallest
+eligible model. For early-stopped or ridge-regularized fits, interpret
+BIC as a comparison at the returned parameters. The EM objective remains
+available as <code>fit@Objective</code> for monitoring convergence.</p>
 </div>
 <div id="compact-example" class="section level2">
 <h2>Compact Example</h2>
@@ -428,58 +446,62 @@ multiple imputation-based inference.</li>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Cluster number recommendations.</span></span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">show</span>(choose_k<span class="sc">$</span>Choices)</span></code></pre></div>
 <pre><code>##   Metric k_opt   Metric_opt k_1se   Metric_1se
-## 1    BIC     2 3020.6475534     2 3020.6475534
-## 2    CHI     4    4.6296476     4    4.6296476
-## 3    DBI     2    0.7827537     2    0.7827537
-## 4    SIL     2    0.4785446     2    0.4785446</code></pre>
+## 1    BIC     2 5852.9461856     2 5852.9461856
+## 2    CHI     4    4.5953812     4    4.5953812
+## 3    DBI     2    0.7869714     2    0.7869714
+## 4    SIL     2    0.4772942     2    0.4772942</code></pre>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Estimation.</span></span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">FitGMM</span>(</span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  data,</span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">k =</span> <span class="dv">2</span>,</span>
 <span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">maxit =</span> <span class="dv">10</span></span>
 <span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>)</span></code></pre></div>
-<pre><code>## Objective increment:  11.6 
-## Objective increment:  2.72 
-## Objective increment:  2.43 
-## Objective increment:  2.02 
-## Objective increment:  1.73 
-## Objective increment:  1.49 
-## Objective increment:  1.29 
-## Objective increment:  1.12 
-## Objective increment:  0.979 
-## Objective increment:  0.86 
+<pre><code>## Objective increment:  11.6
+## Objective increment:  2.72
+## Objective increment:  2.43
+## Objective increment:  2.02
+## Objective increment:  1.73
+## Objective increment:  1.49
+## Objective increment:  1.29
+## Objective increment:  1.12
+## Objective increment:  0.979
+## Objective increment:  0.86
 ## 10 update(s) performed without reaching tolerance limit.</code></pre>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Estimated means.</span></span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">show</span>(fit<span class="sc">@</span>Means)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># BIC on the original observations and its inputs.</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">BIC =</span> <span class="fu">BIC</span>(fit), <span class="at">n =</span> <span class="fu">nobs</span>(fit), <span class="at">parameters =</span> <span class="fu">attr</span>(<span class="fu">logLik</span>(fit), <span class="st">&quot;df&quot;</span>))</span></code></pre></div>
+<pre><code>##        BIC          n parameters
+##   5873.463    988.000     11.000</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Estimated means.</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">show</span>(fit<span class="sc">@</span>Means)</span></code></pre></div>
 <pre><code>## [[1]]
-##        y1        y2 
-## -1.036999 -1.052884 
-## 
+##        y1        y2
+## 0.9515979 0.9609898
+##
 ## [[2]]
-##        y1        y2 
-## 0.9515979 0.9609898</code></pre>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Estimated covariances.</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">show</span>(fit<span class="sc">@</span>Covariances)</span></code></pre></div>
+##        y1        y2
+## -1.036999 -1.052884</code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Estimated covariances.</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">show</span>(fit<span class="sc">@</span>Covariances)</span></code></pre></div>
 <pre><code>## [[1]]
-##           y1        y2
-## y1 0.9647105 0.5370824
-## y2 0.5370824 0.9778174
-## 
-## [[2]]
 ##            y1         y2
 ## y1  0.9986800 -0.4598704
-## y2 -0.4598704  0.9707609</code></pre>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Cluster assignments.</span></span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">head</span>(fit<span class="sc">@</span>Assignments)</span></code></pre></div>
+## y2 -0.4598704  0.9707609
+##
+## [[2]]
+##           y1        y2
+## y1 0.9647105 0.5370824
+## y2 0.5370824 0.9778174</code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Cluster assignments.</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">head</span>(fit<span class="sc">@</span>Assignments)</span></code></pre></div>
 <pre><code>##   Assignments      Entropy
-## 1           2 9.921032e-02
-## 2           1 8.258841e-01
-## 2           1 5.318370e-07
-## 2           1 6.179668e-03
-## 1           2 9.640208e-02
-## 2           1 3.354176e-04</code></pre>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Deterministic imputation.</span></span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">head</span>(fit<span class="sc">@</span>Completed)</span></code></pre></div>
+## 1           1 9.921032e-02
+## 2           2 8.258841e-01
+## 2           2 5.318370e-07
+## 2           2 6.179668e-03
+## 1           1 9.640208e-02
+## 2           2 3.354176e-04</code></pre>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># Deterministic imputation.</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">head</span>(fit<span class="sc">@</span>Completed)</span></code></pre></div>
 <pre><code>##           y1          y2
 ## 1  1.6512855  2.60621938
 ## 2 -0.5721069 -0.15672789
@@ -487,12 +509,12 @@ multiple imputation-based inference.</li>
 ## 2 -0.6229388 -1.51543968
 ## 1  2.0258413  0.06921658
 ## 2 -1.3476380 -1.51915826</code></pre>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># Stochastic imputation.</span></span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>imp <span class="ot">&lt;-</span> <span class="fu">GenImputation</span>(fit)</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="fu">head</span>(imp)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="co"># Stochastic imputation.</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>imp <span class="ot">&lt;-</span> <span class="fu">GenImputation</span>(fit)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="fu">head</span>(imp)</span></code></pre></div>
 <pre><code>##           y1          y2
 ## 1  1.6512855  2.60621938
-## 2 -0.5721069  0.87181156
+## 2 -0.5721069 -2.11204989
 ## 2 -2.0045376 -2.31888263
 ## 2 -0.6229388 -1.51543968
 ## 1  2.0258413  0.06921658

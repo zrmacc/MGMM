@@ -20,5 +20,7 @@ posterior expectations.}
 \item{\code{Mean}}{Fitted mean vector.}
 
 \item{\code{Objective}}{Final value of the EM objective.}
+
+\item{\code{FixedMeans}}{Whether the component means were held fixed.}
 }}
 

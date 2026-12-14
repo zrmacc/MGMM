@@ -21,7 +21,7 @@ library(MGMM)
 
 # Introduction
 
-This package performs estimation and inference for Gaussian Mixture Models (GMMs) where the input data may contain missing values. Rather than imputing missing values before fitting the GMM, this package uses an extended EM algorithm to obtain the true maximum likelihood estimates of all model parameters given the observed data. In particular `MGMM` performs the following tasks:
+MGMM fits Gaussian mixture models to incomplete observations using an extended EM algorithm. The fit can depend on initialization and the number of iterations. The main tasks are
 
 * Maximum likelihood estimation of cluster means, covariances, and proportions.
 * Calculation of cluster membership probabilities and maximum a posteriori classification of the input vectors.
@@ -35,6 +35,14 @@ The method is detailed in [Fitting Gaussian mixture models on incomplete data](h
 * `rGMM` simulates observations from a GMM, potentially with missingness.
 * `ChooseK` provides guidance on choosing the number of clusters.
 * `GenImputation` performs stochastic imputation for multiple imputation-based inference.
+
+## Choosing the number of components
+
+For each row, `logLik(fit)` evaluates the mixture on its observed coordinates using the final means, covariance matrices and proportions. The calculation integrates over missing coordinates. Each partially observed row counts once in `nobs(fit)`. Entirely missing rows contribute no information and are excluded from bootstrap sampling.
+
+`BIC(fit)` and `ClustQual(fit)$BIC` use the same observed-data likelihood. For a bivariate mixture with two components, the penalty counts four mean parameters, six covariance entries and one mixing proportion. Setting `fix_means = TRUE` reduces the count from 11 to 7. Refit models saved before version 1.0.2.0 to record whether the means were fixed.
+
+Lower BIC favors a model. `ChooseK()` averages the criterion over the original fit and successful bootstrap fits at each candidate size. Its one-standard-error rule selects the smallest eligible model. For early-stopped or ridge-regularized fits, interpret BIC as a comparison at the returned parameters. The EM objective remains available as `fit@Objective` for monitoring convergence.
 
 ## Compact Example
 
@@ -85,6 +93,9 @@ fit <- FitGMM(
   k = 2,
   maxit = 10
 )
+
+# BIC on the original observations and its inputs.
+c(BIC = BIC(fit), n = nobs(fit), parameters = attr(logLik(fit), "df"))
 
 # Estimated means.
 show(fit@Means)
