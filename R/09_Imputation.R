@@ -243,6 +243,14 @@ GenImputation <- function(fit) {
 
 CombineMIs <- function(points, covs) {
   m <- length(points)
+  if (m < 2L || length(covs) != m)
+    stop("Supply at least two point estimates and one covariance per estimate.")
+  d <- length(points[[1L]])
+  if (!d || any(lengths(points) != d) ||
+      !all(vapply(covs, function(x) {
+        if (is.matrix(x)) all(dim(x) == d) else d == 1L && length(x) == 1L
+      }, logical(1))))
+    stop("Point estimates and covariance matrices must have compatible dimensions.")
   point <- Reduce("+", points) / m
   within_cov <- Reduce("+", covs) / m
   between_cov <- lapply(points, function(x) {
