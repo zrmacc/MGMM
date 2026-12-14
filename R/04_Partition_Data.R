@@ -37,9 +37,7 @@ PartitionData <- function(data) {
   idx_incomp <- idx[is_incomp]
   
   # Empty cases
-  is_empty <- apply(data_incomp, 1, function(x){
-    sum(is.na(x)) == d
-  })
+  is_empty <- rowSums(is.na(data_incomp)) == d
   data_empty <- data_incomp[is_empty, , drop = FALSE]
   idx_empty <- idx_incomp[is_empty]
   
